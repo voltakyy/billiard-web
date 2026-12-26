@@ -3,6 +3,8 @@
 Game 8-ball pool offline (1 pemain vs AI) dengan meja billiard minimalis modern dan
 garis bantu prediksi penuh berbasis simulasi fisika.
 
+**Main langsung:** https://voltakyy.github.io/billiard-web/
+
 ## Fitur
 
 - Meja billiard 2:1 dengan rel kayu, felt gradasi, 6 lubang, dan diamond sight.
