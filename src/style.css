@@ -1,0 +1,430 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f12;
+  --ink: #e7edef;
+  --muted: #8b9aa1;
+  --line: rgba(255, 255, 255, 0.08);
+  --accent: #3ddc97;
+  --solid: #f2c94c;
+  --stripe: #9fb9ff;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #162027 0%, #0b0f12 55%, #070a0c 100%);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+#game.dragging {
+  cursor: grabbing;
+}
+
+/* ---------- HUD atas ---------- */
+
+#hud-top {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(11, 15, 18, 0.55);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.player-chip.active {
+  border-color: rgba(61, 220, 151, 0.65);
+  background: rgba(16, 30, 27, 0.75);
+  box-shadow: 0 0 0 1px rgba(61, 220, 151, 0.25), 0 0 22px rgba(61, 220, 151, 0.18);
+}
+
+.chip-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.player-chip.active .chip-name {
+  color: var(--ink);
+}
+
+.chip-group {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-group.solid {
+  color: var(--solid);
+}
+
+.chip-group.stripe {
+  color: var(--stripe);
+}
+
+.chip {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(11, 15, 18, 0.55);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+/* ---------- Toast pesan foul / status ---------- */
+
+#toast {
+  position: fixed;
+  top: calc(max(14px, env(safe-area-inset-top)) + 46px);
+  left: 50%;
+  transform: translate(-50%, -6px);
+  max-width: min(92vw, 560px);
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(61, 220, 151, 0.32);
+  background: rgba(11, 15, 18, 0.88);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 6;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Widget titik sodok ---------- */
+
+#spin-widget {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 5;
+  transition: opacity 0.18s ease;
+}
+
+#spin-widget.disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+#spin-ball {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f1ece0 45%, #c9c2b4 78%, #8f897d 100%);
+  box-shadow:
+    inset -4px -6px 10px rgba(0, 0, 0, 0.25),
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#spin-guide-h,
+#spin-guide-v {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+
+#spin-guide-h {
+  left: 11px;
+  right: 11px;
+  top: 50%;
+  height: 1px;
+}
+
+#spin-guide-v {
+  top: 11px;
+  bottom: 11px;
+  left: 50%;
+  width: 1px;
+}
+
+#spin-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9d94, #e5392f 55%, #a01810 100%);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 2px 5px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+#spin-caption {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+/* ---------- HUD bawah ---------- */
+
+#hud-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  padding: 0 16px;
+  z-index: 4;
+}
+
+#hint {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+#hint kbd {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+#hint .sep {
+  opacity: 0.5;
+  margin: 0 4px;
+}
+
+#power-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+#power-wrap.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#power-label,
+#power-pct {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  min-width: 34px;
+}
+
+#power-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+#power-bar {
+  width: min(260px, 48vw);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+#power-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3ddc97, #f2c94c 62%, #ff6b5e);
+}
+
+/* ---------- Modal menang / kalah ---------- */
+
+#modal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 8, 10, 0.62);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+  z-index: 20;
+}
+
+#modal.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: min(360px, 92vw);
+  padding: 26px 24px 24px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(160deg, #132026 0%, #0b1114 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  transform: translateY(8px) scale(0.98);
+  transition: transform 0.22s ease;
+}
+
+#modal.show .modal-card {
+  transform: none;
+}
+
+#modal-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
+#modal-title {
+  margin: 10px 0 8px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+#modal-text {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+#modal-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #06231a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+#modal-btn:hover {
+  filter: brightness(1.08);
+}
+
+#modal-btn:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 720px) {
+  #hud-top {
+    gap: 6px;
+  }
+
+  .player-chip {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  #spin-widget {
+    top: auto;
+    bottom: max(98px, calc(env(safe-area-inset-bottom) + 96px));
+    left: max(12px, env(safe-area-inset-left));
+  }
+
+  #spin-ball {
+    width: 54px;
+    height: 54px;
+  }
+
+  #hint {
+    font-size: 11px;
+  }
+
+  #toast {
+    font-size: 11px;
+  }
+}

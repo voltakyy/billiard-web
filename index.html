@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f12" />
+    <title>Billiard — 8 Ball</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="Meja billiard 8-ball"></canvas>
+
+      <div id="hud-top">
+        <div class="player-chip" id="chip-human">
+          <span class="chip-name">KAMU</span>
+          <span class="chip-group" id="group-human">—</span>
+        </div>
+        <span class="chip" id="mode-chip">BREAK</span>
+        <div class="player-chip" id="chip-ai">
+          <span class="chip-name">AI</span>
+          <span class="chip-group" id="group-ai">—</span>
+        </div>
+      </div>
+
+      <div id="toast" aria-live="polite"></div>
+
+      <div id="spin-widget" role="group" aria-label="Titik sodok bola putih. Geser titik untuk memberi spin, klik dua kali untuk reset ke tengah.">
+        <div id="spin-ball">
+          <span id="spin-guide-h"></span>
+          <span id="spin-guide-v"></span>
+          <span id="spin-dot"></span>
+        </div>
+        <span id="spin-caption">TITIK SODOK</span>
+      </div>
+
+      <div id="hud-bottom">
+        <div id="hint">
+          Tarik ke belakang lalu lepas untuk memukul
+          <span class="sep">·</span>
+          Geser titik merah untuk spin
+          <span class="sep">·</span>
+          <kbd>R</kbd> reset
+        </div>
+        <div id="power-wrap" aria-hidden="true">
+          <span id="power-label">POWER</span>
+          <div id="power-bar"><div id="power-fill"></div></div>
+          <span id="power-pct">0%</span>
+        </div>
+      </div>
+
+      <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <div id="modal-kicker">GAME OVER</div>
+          <h1 id="modal-title">Kamu menang!</h1>
+          <p id="modal-text"></p>
+          <button id="modal-btn" type="button">Main lagi</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
